@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الابتسامة لطب الأسنان | سنار</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Tahoma,Arial,sans-serif}
+body{background:#e8f4f8;color:#14313d}
+.app{max-width:480px;margin:auto;min-height:100vh;background:#f7fbfd;padding-bottom:110px}
+.topbar{background:linear-gradient(90deg,#06b6d4,#0284c7);color:#fff;text-align:center;padding:10px;font-weight:bold;font-size:14px;overflow:hidden;white-space:nowrap}
+.topbar span{display:inline-block;animation:slide 14s linear infinite}
+@keyframes slide{from{transform:translateX(-60%)}to{transform:translateX(60%)}}
+.hero{position:relative;height:350px;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55);opacity:0;transition:opacity 1s}
+.hero img.on{opacity:1}
+.hero-text{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;z-index:2;color:#fff}
+.hero-text .icon{font-size:56px}
+.hero-text h1{font-size:38px;color:#a5f3fc;text-shadow:0 3px 15px #000;line-height:1.4}
+.hero-text .slogan{font-size:20px;font-weight:bold;text-shadow:0 2px 10px #000;margin-top:6px}
+.hero-text p{font-size:16px;margin-top:8px;line-height:1.7}
+.hero-text .line{width:90px;height:3px;background:#22d3ee;border-radius:10px;margin:14px 0}
+.dots{position:absolute;bottom:14px;left:0;right:0;display:flex;gap:7px;justify-content:center;z-index:3}
+.dots i{width:9px;height:9px;border-radius:50%;background:#fff9}
+.dots i.on{background:#22d3ee;width:26px;border-radius:10px}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px 16px 0}
+.trust div{background:#fff;border:1px solid #d7ecf3;border-radius:16px;padding:13px 4px;text-align:center;font-size:12px;color:#33677a;box-shadow:0 4px 14px #0284c714}
+.trust b{display:block;font-size:22px;margin-bottom:4px}
+main{padding:16px;display:grid;gap:16px}
+section{display:grid;gap:14px}
+input,select,textarea{width:100%;padding:14px;border:1px solid #cfe6ef;border-radius:14px;font-size:15px;background:#fff;color:#14313d}
+input::placeholder,textarea::placeholder{color:#8aa8b5}
+label{font-weight:bold;font-size:14px;color:#0284c7}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chips button{white-space:nowrap;padding:10px 18px;border-radius:30px;border:1px solid #cfe6ef;background:#fff;color:#33677a;cursor:pointer}
+.chips button.active{background:#06b6d4;color:#fff;border-color:#06b6d4;font-weight:bold}
+.card{background:#fff;border:1px solid #d7ecf3;border-radius:22px;overflow:hidden;box-shadow:0 8px 25px #0284c71a;display:flex}
+.card .imgwrap{position:relative;cursor:pointer}
+.card img{width:125px;height:100%;min-height:160px;object-fit:cover;display:block}
+.off{position:absolute;bottom:8px;right:8px;background:#e53935;color:#fff;padding:4px 11px;border-radius:20px;font-weight:bold;font-size:12px}
+.body{padding:14px;display:grid;gap:7px;flex:1;align-content:center}
+.body h3{font-size:18px}
+.desc{color:#5b7d8c;font-size:13px;line-height:1.6}
+.stars{color:#f59e0b;font-size:13px}.stars span{color:#8aa8b5}
+.price{font-size:20px;font-weight:bold;color:#0284c7}
+.price del{font-size:14px;color:#8aa8b5;font-weight:normal}
+.price small{font-size:13px;color:#8aa8b5}
+.btn{padding:13px;border:none;border-radius:14px;font-size:15px;font-weight:bold;cursor:pointer;text-align:center;text-decoration:none}
+.book{background:#06b6d4;color:#fff}
+.whats{background:#25d366;color:#fff;display:block;width:100%}
+.cyan{background:linear-gradient(135deg,#06b6d4,#0284c7);color:#fff;width:100%}
+.ghost{background:#e0f2fe;color:#0284c7;width:100%}
+.link{background:transparent;border:none;color:#0284c7;font-size:15px;font-weight:bold;cursor:pointer;padding:8px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.edit{background:#e0f2fe;color:#0284c7}.delete{background:#fee2e2;color:#dc2626}
+.doctors{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.doctor{background:#fff;border:2px solid #d7ecf3;border-radius:18px;padding:15px 6px;text-align:center;cursor:pointer;display:grid;gap:4px}
+.doctor .face{font-size:38px}
+.doctor h3{font-size:15px}
+.doctor p{color:#8aa8b5;font-size:12px;line-height:1.5}
+.doctor.active{border-color:#06b6d4;background:#ecfeff}
+.doc-row{background:#fff;border:1px solid #d7ecf3;border-radius:16px;padding:13px;display:flex;align-items:center;gap:12px}
+.doc-row .face{font-size:34px}
+.doc-row .info2{flex:1}
+.doc-row .info2 span{color:#8aa8b5;font-size:13px}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.times button{padding:12px 4px;border-radius:14px;border:1px solid #cfe6ef;background:#fff;color:#14313d;cursor:pointer;font-weight:bold}
+.times button.active{background:#06b6d4;color:#fff;border-color:#06b6d4}
+.times button.taken{background:#fee2e2;color:#dc2626;text-decoration:line-through;cursor:not-allowed;border-color:#fecaca}
+.appt{background:#fff;border:1px solid #d7ecf3;border-right:5px solid #06b6d4;border-radius:16px;padding:15px;display:grid;gap:5px}
+.appt b{font-size:17px}.appt span{color:#5b7d8c;font-size:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#fff;border:1px solid #d7ecf3;border-radius:18px;padding:18px;text-align:center}
+.stat b{display:block;font-size:30px;color:#0284c7}
+form,.info,.review,.faq{background:#fff;border:1px solid #d7ecf3;border-radius:20px;padding:17px;display:grid;gap:11px;box-shadow:0 4px 14px #0284c714}
+.info{text-align:center;line-height:2;color:#33677a}
+.info h3{color:#0284c7;font-size:24px}
+.review p{color:#33677a;line-height:1.8}.review b{color:#0284c7}
+.faq details{border-bottom:1px solid #e3f0f5;padding-bottom:10px}
+.faq summary{font-weight:bold;color:#0284c7;cursor:pointer}
+.faq p{color:#5b7d8c;line-height:1.8;margin-top:7px;font-size:14px}
+.empty{text-align:center;color:#8aa8b5;padding:35px 10px;line-height:2}
+.hidden{display:none!important}
+footer{text-align:center;color:#8aa8b5;padding:20px 16px 5px;line-height:1.8}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:999;display:flex;background:#fff;border-top:1px solid #d7ecf3;padding:8px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -5px 25px #0284c722}
+.bottom-nav button{flex:1;background:transparent;border:none;color:#7d9dab;cursor:pointer;padding:8px 4px;border-radius:16px;font-size:13px;font-weight:bold;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bottom-nav button span{font-size:24px}
+.bottom-nav button.active{background:#ecfeff;color:#0284c7}
+.modal{position:fixed;inset:0;background:#0009;z-index:1000;display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;animation:up .3s}
+@keyframes up{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+.sheet img{width:100%;height:300px;object-fit:cover}
+.sheet .body{padding:18px;gap:12px}
+.sheet h3{font-size:24px}
+.close{position:sticky;top:12px;margin-inline-start:12px;float:left;width:42px;height:42px;border-radius:50%;border:none;background:#000a;color:#fff;font-size:19px;cursor:pointer;z-index:2}
+.toast{position:fixed;bottom:105px;left:50%;transform:translate(-50%,20px);background:#0284c7;color:#fff;font-weight:bold;padding:13px 22px;border-radius:30px;z-index:1100;opacity:0;pointer-events:none;transition:.3s;white-space:nowrap;box-shadow:0 10px 30px #0003}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="topbar"><span>🦷 خصم على تبييض الأسنان &nbsp;•&nbsp; 📅 احجز موعدك بدون انتظار &nbsp;•&nbsp; 👶 كشف الأطفال بسعر خاص</span></div>
+
+<div class="hero" id="hero">
+  <div class="hero-text">
+    <div class="icon">🦷</div>
+    <h1>الابتسامة لطب الأسنان</h1>
+    <div class="line"></div>
+    <div class="slogan">ابتسامتك سر جمالك ✨</div>
+    <p>علاج وتجميل الأسنان بأحدث الأجهزة<br>📍 سنار، السودان</p>
+  </div>
+  <div class="dots" id="dots"></div>
+</div>
+
+<div class="trust">
+  <div><b>🩺</b>أطباء<br>متخصصين</div>
+  <div><b>🧼</b>تعقيم كامل<br>لكل مريض</div>
+  <div><b>📅</b>حجز مسبق<br>بدون انتظار</div>
+</div>
+
+<main>
+  <section id="view-services">
+    <input id="search" placeholder="🔍 ابحث عن تبييض، تقويم، زراعة..." oninput="render()">
+    <div class="chips" id="chips"></div>
+    <div id="services" style="display:grid;gap:14px"></div>
+
+    <h2>🩺 أطباؤنا</h2>
+    <div class="doctors" id="doctorsList"></div>
+
+    <h2>⭐ مرضانا قالوا شنو؟</h2>
+    <div class="review">
+      <div class="stars">⭐⭐⭐⭐⭐</div>
+      <p>"كنت بخاف من دكتور الأسنان، هنا خلع الضرس تم بدون ما أحس بحاجة."</p>
+      <b>— محمد ع.</b>
+    </div>
+    <div class="review">
+      <div class="stars">⭐⭐⭐⭐⭐</div>
+      <p>"عملت تبييض قبل عرسي، الفرق واضح من أول جلسة."</p>
+      <b>— ريم س.</b>
+    </div>
+
+    <h2>❓ أسئلة شائعة</h2>
+    <div class="faq">
+      <details><summary>الحجز ضروري؟</summary><p>ما ضروري، لكن الحجز بيضمن ليك تدخل في موعدك بدون انتظار.</p></details>
+      <details><summary>التبييض بيضر الأسنان؟</summary><p>لا، بنستخدم مواد آمنة على المينا، والنتيجة بتقعد من سنة لسنتين مع العناية.</p></details>
+      <details><summary>في تقسيط للتقويم والزراعة؟</summary><p>أيوه، التقويم والزراعة ممكن تتقسط على دفعات، اسألنا واتساب عن التفاصيل.</p></details>
+    </div>
+  </section>
+
+  <section id="view-booking" class="hidden">
+    <h2>📅 احجز موعدك</h2>
+    <form onsubmit="book(event)">
+      <label>الاسم</label>
+      <input id="pname" placeholder="اسمك" required>
+      <label>رقم الهاتف</label>
+      <input id="pphone" type="tel" placeholder="09xxxxxxxx" required>
+      <label>الخدمة</label>
+      <select id="pservice" required></select>
+      <label>الدكتور</label>
+      <div class="doctors" id="doctorsPick"></div>
+      <label>اليوم</label>
+      <input id="pdate" type="date" required onchange="renderTimes()">
+      <label>الساعة <span style="color:#dc2626;font-weight:normal">(الأحمر محجوز)</span></label>
+      <div class="times" id="times"></div>
+      <button class="btn cyan">تأكيد الحجز 🦷</button>
+    </form>
+  </section>
+
+  <section id="view-lock" class="hidden">
+    <div class="info" id="lockBox"></div>
+  </section>
+
+  <section id="view-admin" class="hidden">
+    <div class="row">
+      <button class="btn edit" onclick="changePassword()">🔑 تغيير كلمة المرور</button>
+      <button class="btn delete" onclick="lockAdmin()">🔐 تسجيل الخروج</button>
+    </div>
+    <button class="btn delete" style="width:100%" onclick="deleteAccount()">🗑️ حذف حساب الإدارة</button>
+    <div class="stats">
+      <div class="stat"><b id="todayAppts">0</b>موعد اليوم</div>
+      <div class="stat"><b id="totalAppts">0</b>كل المواعيد</div>
+    </div>
+    <h3>📋 مواعيد المرضى</h3>
+    <div id="appts" style="display:grid;gap:12px"></div>
+
+    <form onsubmit="addDoctor(event)">
+      <h3>🩺 إضافة طبيب جديد</h3>
+      <input id="dname" placeholder="اسم الطبيب، مثال: د. عمر" required>
+      <input id="dspec" placeholder="التخصص، مثال: تقويم أسنان" required>
+      <select id="dface">
+        <option value="👨🏾‍⚕️">👨🏾‍⚕️ طبيب</option>
+        <option value="👩🏾‍⚕️">👩🏾‍⚕️ طبيبة</option>
+        <option value="🧑🏾‍⚕️">🧑🏾‍⚕️ طبيب شاب</option>
+      </select>
+      <button class="btn cyan">إضافة الطبيب 🩺</button>
+    </form>
+
+    <h3>أطبائي</h3>
+    <div id="adminDoctors" style="display:grid;gap:10px"></div>
+
+    <form onsubmit="addService(event)">
+      <h3>➕ إضافة خدمة جديدة</h3>
+      <input id="sname" placeholder="اسم الخدمة" required>
+      <select id="scat">
+        <option>علاج</option><option>تجميل</option><option>أطفال</option>
+      </select>
+      <div class="row">
+        <input id="sprice" type="number" placeholder="السعر" required>
+        <input id="soldPrice" type="number" placeholder="قبل الخصم (اختياري)">
+        <input id="smins" type="number" placeholder="الدقائق">
+      </div>
+      <input id="simage" placeholder="رابط صورة (اختياري)">
+      <textarea id="sdesc" placeholder="وصف الخدمة"></textarea>
+      <button class="btn cyan">إضافة الخدمة 🦷</button>
+    </form>
+
+    <h3>خدماتي</h3>
+    <div id="adminServices" style="display:grid;gap:14px"></div>
+  </section>
+
+  <section id="view-contact" class="hidden">
+    <div class="info">
+      <div style="font-size:55px">🦷</div>
+      <h3>الابتسامة لطب الأسنان</h3>
+      <p><b style="color:#0284c7;font-size:18px">ابتسامتك سر جمالك ✨</b><br>
+      علاج وتجميل الأسنان<br>📍 سنار، السودان<br>
+      🕘 يومياً من 9 صباحاً إلى 9 مساءً<br>
+      📅 حجز مسبق = بدون انتظار</p>
+      <a class="btn whats" target="_blank" id="contactWhats">💬 تواصل معانا واتساب</a>
+      <button class="btn cyan" onclick="showView('booking')">📅 احجز موعدك</button>
+    </div>
+  </section>
+</main>
+
+<footer>الابتسامة لطب الأسنان 🦷 ابتسامتك سر جمالك<br>سنار، السودان</footer>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<nav class="bottom-nav">
+  <button id="nav-services" class="active" onclick="showView('services')"><span>🦷</span>الخدمات</button>
+  <button id="nav-booking" onclick="showView('booking')"><span>📅</span>احجز</button>
+  <button id="nav-admin" onclick="showView('admin')"><span>⚙️</span>التحكم</button>
+  <button id="nav-contact" onclick="showView('contact')"><span>📞</span>تواصل</button>
+</nav>
+
+<script>
+const WHATSAPP = "249900000000"; // رقم تجريبي، بدلو برقم العيادة
+const FALLBACK = "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=700";
+const HERO_IMGS = [
+  "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=1200",
+  "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=1200",
+  "https://images.unsplash.com/photo-1606811841689-23dfddce3e95?w=1200"
+];
+const TIME_SLOTS = ["9:00 ص","10:00 ص","11:00 ص","12:00 ظ","1:00 م","2:00 م","4:00 م","5:00 م","6:00 م","7:00 م","8:00 م"];
+let activeCat = "", selectedTime = "", selectedDoctor = "أي دكتور";
+
+let doctors = JSON.parse(localStorage.getItem("smileDental2Doctors")) || [
+  {id:1,name:"د. أحمد",face:"👨🏾‍⚕️",desc:"زراعة وتركيبات"},
+  {id:2,name:"د. سارة",face:"👩🏾‍⚕️",desc:"تقويم وتجميل"},
+  {id:3,name:"د. خالد",face:"🧑🏾‍⚕️",desc:"علاج جذور"}
+];
+
+let services = JSON.parse(localStorage.getItem("smileDental2Services")) || [
+  {id:1,name:"كشف وتشخيص",cat:"علاج",price:10000,oldPrice:0,mins:20,rating:5,reviews:210,image:"https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=700",desc:"فحص شامل وأشعة وخطة علاج واضحة"},
+  {id:2,name:"تنظيف وتلميع",cat:"علاج",price:25000,oldPrice:30000,mins:40,rating:5,reviews:180,image:"https://images.unsplash.com/photo-1606811841689-23dfddce3e95?w=700",desc:"إزالة جير وتصبغات وتلميع الأسنان"},
+  {id:3,name:"تبييض أسنان",cat:"تجميل",price:80000,oldPrice:100000,mins:60,rating:5,reviews:145,image:"https://images.unsplash.com/photo-1598256989800-fe5f95da9787?w=700",desc:"تبييض بالليزر في جلسة واحدة، نتيجة فورية ✨"},
+  {id:4,name:"حشو تجميلي",cat:"علاج",price:35000,oldPrice:0,mins:45,rating:5,reviews:160,image:"https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=700",desc:"حشو بلون السن الطبيعي، ما بيبان خالص"},
+  {id:5,name:"علاج جذور",cat:"علاج",price:70000,oldPrice:0,mins:60,rating:5,reviews:120,image:"https://images.unsplash.com/photo-1588776813677-77aaf5595b83?w=700",desc:"علاج عصب بدون ألم وبأحدث الأجهزة"},
+  {id:6,name:"تقويم أسنان",cat:"تجميل",price:900000,oldPrice:0,mins:45,rating:5,reviews:85,image:"https://images.unsplash.com/photo-1606265752439-1f18756aa5fc?w=700",desc:"تقويم معدني وشفاف، والتقسيط متاح"},
+  {id:7,name:"زراعة أسنان",cat:"علاج",price:1200000,oldPrice:0,mins:90,rating:5,reviews:60,image:"https://images.unsplash.com/photo-1595854341625-f33ee10dbf94?w=700",desc:"زرعة سويسرية بضمان، والتقسيط متاح"},
+  {id:8,name:"كشف أطفال",cat:"أطفال",price:8000,oldPrice:10000,mins:20,rating:5,reviews:95,image:"https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=700",desc:"تعامل لطيف مع الأطفال وفلورايد حماية"}
+];
+let appts = JSON.parse(localStorage.getItem("smileDental2Appts")) || [];
+
+function el(id){ return document.getElementById(id); }
+function save(){
+  localStorage.setItem("smileDental2Services", JSON.stringify(services));
+  localStorage.setItem("smileDental2Appts", JSON.stringify(appts));
+  localStorage.setItem("smileDental2Doctors", JSON.stringify(doctors));
+}
+function money(n){ return Number(n).toLocaleString("en-US") + " ج.س"; }
+function toast(text){
+  el("toast").textContent = text;
+  el("toast").classList.add("on");
+  setTimeout(() => el("toast").classList.remove("on"), 2400);
+}
+
+let slide = 0;
+HERO_IMGS.forEach((src,i) => {
+  const img = document.createElement("img");
+  img.src = src; if(i===0) img.className = "on";
+  el("hero").prepend(img);
+  el("dots").innerHTML += `<i class="${i===0?'on':''}"></i>`;
+});
+setInterval(() => {
+  const imgs = el("hero").querySelectorAll("img");
+  const dots = el("dots").querySelectorAll("i");
+  imgs[slide].classList.remove("on"); dots[slide].classList.remove("on");
+  slide = (slide + 1) % HERO_IMGS.length;
+  imgs[slide].classList.add("on"); dots[slide].classList.add("on");
+}, 4000);
+
+function showView(view){
+  if(view === "admin" && sessionStorage.getItem("smileAdmin") !== "yes"){
+    view = "lock";
+  }
+  ["services","booking","lock","admin","contact"].forEach(v => {
+    el("view-" + v).classList.toggle("hidden", v !== view);
+  });
+  ["services","booking","admin","contact"].forEach(v => {
+    el("nav-" + v).classList.toggle("active",
+      v === view || (view === "lock" && v === "admin"));
+  });
+  if(view === "lock") renderLock();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* حساب الإدارة */
+function adminAccount(){
+  return JSON.parse(localStorage.getItem("smileAdminAccount"));
+}
+function cleanPhone(p){ return String(p).replace(/\D/g, "").replace(/^249/, "0"); }
+
+function renderLock(){
+  const acc = adminAccount();
+  el("lockBox").innerHTML = acc ? `
+    <div style="font-size:55px">🔐</div>
+    <h3>تسجيل الدخول</h3>
+    <p>مرحباً ${acc.name}<br>أدخل كلمة المرور للوصول إلى لوحة التحكم</p>
+    <form onsubmit="unlockAdmin(event)" style="background:transparent;border:none;padding:0;box-shadow:none">
+      <input id="adminPass" type="password" placeholder="كلمة المرور" required>
+      <button class="btn cyan">تسجيل الدخول</button>
+    </form>
+    <button class="link" onclick="renderReset()">نسيت كلمة المرور؟</button>` : `
+    <div style="font-size:55px">🦷</div>
+    <h3>إنشاء حساب الإدارة</h3>
+    <p>أنشئ حسابك لإدارة العيادة والمواعيد<br>رقم الهاتف مهم، حتستخدمو لو نسيت كلمة المرور</p>
+    <form onsubmit="createAdmin(event)" style="background:transparent;border:none;padding:0;box-shadow:none">
+      <input id="accName" placeholder="الاسم الكامل" required>
+      <input id="accPhone" type="tel" placeholder="رقم الهاتف" required>
+      <input id="accPass" type="password" placeholder="كلمة المرور" required>
+      <input id="accPass2" type="password" placeholder="تأكيد كلمة المرور" required>
+      <button class="btn cyan">إنشاء الحساب</button>
+    </form>`;
+}
+
+function renderReset(){
+  el("lockBox").innerHTML = `
+    <div style="font-size:55px">🔑</div>
+    <h3>استعادة كلمة المرور</h3>
+    <p>أدخل رقم الهاتف اللي سجلت بيهو أول مرة<br>واعمل كلمة مرور جديدة</p>
+    <form onsubmit="resetPassword(event)" style="background:transparent;border:none;padding:0;box-shadow:none">
+      <input id="resetPhone" type="tel" placeholder="رقم الهاتف المسجل" required>
+      <input id="resetPass" type="password" placeholder="كلمة المرور الجديدة" required>
+      <input id="resetPass2" type="password" placeholder="تأكيد كلمة المرور الجديدة" required>
+      <button class="btn cyan">تغيير كلمة المرور</button>
+    </form>
+    <button class="link" onclick="renderLock()">رجوع لتسجيل الدخول</button>`;
+}
+
+function resetPassword(e){
+  e.preventDefault();
+  const acc = adminAccount();
+  if(cleanPhone(el("resetPhone").value) !== cleanPhone(acc.phone)){
+    toast("رقم الهاتف غير مطابق للمسجل ❌");
+    return;
+  }
+  if(el("resetPass").value.length < 4){ toast("كلمة المرور قصيرة، 4 أحرف على الأقل"); return; }
+  if(el("resetPass").value !== el("resetPass2").value){ toast("كلمتا المرور غير متطابقتين"); return; }
+  acc.pass = el("resetPass").value;
+  localStorage.setItem("smileAdminAccount", JSON.stringify(acc));
+  sessionStorage.setItem("smileAdmin", "yes");
+  toast("تم تغيير كلمة المرور بنجاح ✅");
+  showView("admin");
+}
+
+function createAdmin(e){
+  e.preventDefault();
+  if(el("accPass").value.length < 4){ toast("كلمة المرور قصيرة، 4 أحرف على الأقل"); return; }
+  if(el("accPass").value !== el("accPass2").value){ toast("كلمتا المرور غير متطابقتين"); return; }
+  localStorage.setItem("smileAdminAccount", JSON.stringify({
+    name: el("accName").value,
+    phone: el("accPhone").value,
+    pass: el("accPass").value
+  }));
+  sessionStorage.setItem("smileAdmin", "yes");
+  toast("تم إنشاء الحساب بنجاح");
+  showView("admin");
+}
+
+function unlockAdmin(e){
+  e.preventDefault();
+  if(el("adminPass").value === adminAccount().pass){
+    sessionStorage.setItem("smileAdmin", "yes");
+    toast("تم تسجيل الدخول بنجاح");
+    showView("admin");
+  } else {
+    toast("كلمة المرور غير صحيحة");
+    el("adminPass").value = "";
+  }
+}
+
+function lockAdmin(){
+  sessionStorage.removeItem("smileAdmin");
+  toast("تم تسجيل الخروج");
+  showView("services");
+}
+
+function deleteAccount(){
+  const acc = adminAccount();
+  const pass = prompt("اكتب كلمة المرور الحالية للتأكيد:");
+  if(pass !== acc.pass){ toast("كلمة المرور غير صحيحة ❌"); return; }
+  if(!confirm("متأكد؟ الحساب حيتمسح وحتسجل حساب جديد من الأول")){
+    return;
+  }
+  localStorage.removeItem("smileAdminAccount");
+  sessionStorage.removeItem("smileAdmin");
+  toast("تم حذف الحساب 🗑️");
+  showView("admin");
+}
+
+function changePassword(){
+  const acc = adminAccount();
+  const old = prompt("كلمة المرور الحالية:");
+  if(old !== acc.pass){ toast("كلمة المرور الحالية غير صحيحة"); return; }
+  const next = prompt("كلمة المرور الجديدة:");
+  if(!next || next.length < 4){ toast("كلمة المرور قصيرة، 4 أحرف على الأقل"); return; }
+  acc.pass = next;
+  localStorage.setItem("smileAdminAccount", JSON.stringify(acc));
+  toast("تم تغيير كلمة المرور بنجاح");
+}
+
+function renderChips(){
+  const cats = ["", ...new Set(services.map(s => s.cat))];
+  el("chips").innerHTML = cats.map(c =>
+    `<button class="${c===activeCat?'active':''}" onclick="activeCat='${c}';render()">${c || "الكل"}</button>`
+  ).join("");
+}
+
+function serviceCard(s, admin=false){
+  const off = s.oldPrice > s.price ? Math.round((1 - s.price/s.oldPrice)*100) : 0;
+  return `
+  <div class="card">
+    <div class="imgwrap" ${admin ? "" : `onclick="openService(${s.id})"`}>
+      <img src="${s.image || FALLBACK}" onerror="this.src='${FALLBACK}'" alt="">
+      ${off ? `<span class="off">خصم ${off}% 🔥</span>` : ""}
+    </div>
+    <div class="body">
+      <h3>${s.name}</h3>
+      <div class="stars">${"⭐".repeat(s.rating||5)} <span>(${s.reviews||0})</span></div>
+      <p class="desc">${s.desc || ""}</p>
+      <div class="price">${money(s.price)} ${off ? `<del>${money(s.oldPrice)}</del>` : ""} ${s.mins ? `<small>⏱️ ${s.mins} دقيقة</small>` : ""}</div>
+      ${admin ? `
+        <div class="row">
+          <button class="btn edit" onclick="editPrice(${s.id})">✏️ السعر</button>
+          <button class="btn delete" onclick="deleteService(${s.id})">🗑️ حذف</button>
+        </div>` :
+        `<button class="btn book" onclick="bookService('${s.name}')">📅 احجز الخدمة دي</button>`
+      }
+    </div>
+  </div>`;
+}
+
+function openService(id){
+  const s = services.find(x => x.id === id);
+  const off = s.oldPrice > s.price ? Math.round((1 - s.price/s.oldPrice)*100) : 0;
+  el("sheet").innerHTML = `
+    <button class="close" onclick="closeModal()">✕</button>
+    <img src="${s.image || FALLBACK}" onerror="this.src='${FALLBACK}'" alt="">
+    <div class="body">
+      <h3>${s.name}</h3>
+      <div class="stars">${"⭐".repeat(s.rating||5)} <span>(${s.reviews||0} تقييم) • ${s.cat}</span></div>
+      <div class="price" style="font-size:26px">${money(s.price)} ${off ? `<del>${money(s.oldPrice)}</del>` : ""}</div>
+      <p style="color:#33677a;line-height:1.9">${s.desc || ""}</p>
+      <button class="btn cyan" style="padding:16px" onclick="closeModal();bookService('${s.name}')">📅 احجز موعدك هسي</button>
+      <p style="color:#8aa8b5;font-size:13px;text-align:center">🩺 أطباء متخصصين • 🧼 تعقيم كامل • 📅 بدون انتظار</p>
+    </div>`;
+  el("modal").classList.add("on");
+}
+function closeModal(){ el("modal").classList.remove("on"); }
+
+function bookService(name){
+  showView("booking");
+  el("pservice").value = name;
+}
+
+function renderDoctors(){
+  el("doctorsList").innerHTML = doctors.length ? doctors.map(d => `
+    <div class="doctor" onclick="pickDoctor('${d.name}')">
+      <div class="face">${d.face}</div><h3>${d.name}</h3><p>${d.desc}</p>
+    </div>`).join("") : "<p class='empty'>ما في أطباء معروضين لسه</p>";
+
+  const all = [{name:"أي دكتور",face:"🩺",desc:"الأسرع ليك"}, ...doctors];
+  el("doctorsPick").innerHTML = all.map(d => `
+    <div class="doctor ${selectedDoctor===d.name?'active':''}" onclick="selectedDoctor='${d.name}';renderDoctors();renderTimes()">
+      <div class="face">${d.face}</div><h3>${d.name}</h3><p>${d.desc}</p>
+    </div>`).join("");
+
+  el("adminDoctors").innerHTML = doctors.length ? doctors.map(d => `
+    <div class="doc-row">
+      <div class="face">${d.face}</div>
+      <div class="info2"><b>${d.name}</b><br><span>${d.desc}</span></div>
+      <button class="btn delete" onclick="deleteDoctor(${d.id})">🗑️ حذف</button>
+    </div>`).join("") : "<p class='empty'>ما عندك أطباء لسه، ضيف أول طبيب من فوق 🩺</p>";
+}
+
+function pickDoctor(name){
+  selectedDoctor = name;
+  renderDoctors(); renderTimes();
+  showView("booking");
+}
+
+function addDoctor(e){
+  e.preventDefault();
+  doctors.push({
+    id: Date.now(),
+    name: el("dname").value,
+    desc: el("dspec").value,
+    face: el("dface").value
+  });
+  save(); renderDoctors(); e.target.reset();
+  toast("تمت إضافة الطبيب 🩺");
+}
+
+function deleteDoctor(id){
+  const d = doctors.find(x => x.id === id);
+  if(confirm("متأكد عايز تحذف " + d.name + "؟")){
+    doctors = doctors.filter(x => x.id !== id);
+    if(selectedDoctor === d.name) selectedDoctor = "أي دكتور";
+    save(); renderDoctors(); renderTimes();
+    toast("تم حذف الطبيب 🗑️");
+  }
+}
+
+function takenTimes(){
+  const date = el("pdate").value;
+  if(!date) return [];
+  return appts
+    .filter(a => a.date === date &&
+      (selectedDoctor === "أي دكتور" || a.doctor === selectedDoctor || a.doctor === "أي دكتور"))
+    .map(a => a.time);
+}
+
+function renderTimes(){
+  const taken = takenTimes();
+  if(taken.includes(selectedTime)) selectedTime = "";
+  el("times").innerHTML = TIME_SLOTS.map(t => {
+    const isTaken = taken.includes(t);
+    return `<button type="button" class="${isTaken ? "taken" : t===selectedTime ? "active" : ""}"
+      ${isTaken ? "disabled" : `onclick="selectedTime='${t}';renderTimes()"`}>${t}</button>`;
+  }).join("");
+}
+
+function book(e){
+  e.preventDefault();
+  if(!selectedTime){ toast("اختار الساعة أول ⏰"); return; }
+  if(takenTimes().includes(selectedTime)){ toast("الساعة دي اتحجزت، اختار غيرها"); renderTimes(); return; }
+
+  const a = {
+    id: Date.now(),
+    name: el("pname").value, phone: el("pphone").value,
+    service: el("pservice").value, doctor: selectedDoctor,
+    date: el("pdate").value, time: selectedTime
+  };
+  appts.unshift(a);
+  save(); render();
+
+  const msg = encodeURIComponent(
+    `سلام، عايز أحجز موعد في عيادة الابتسامة 🦷\nالاسم: ${a.name}\nالهاتف: ${a.phone}\nالخدمة: ${a.service}\nالدكتور: ${a.doctor}\nاليوم: ${a.date}\nالساعة: ${a.time}`
+  );
+  toast("تم تسجيل حجزك ✅");
+  window.open(`https://wa.me/${WHATSAPP}?text=${msg}`, "_blank");
+  e.target.reset();
+  selectedTime = "";
+  renderTimes();
+}
+
+function render(){
+  renderChips();
+  const q = el("search").value.trim();
+  const filtered = services.filter(s =>
+    (!activeCat || s.cat === activeCat) && s.name.includes(q)
+  );
+  el("services").innerHTML =
+    filtered.map(s => serviceCard(s)).join("") || "<p class='empty'>ما في خدمة مطابقة</p>";
+  el("adminServices").innerHTML = services.map(s => serviceCard(s, true)).join("");
+  el("pservice").innerHTML =
+    `<option value="">اختار الخدمة</option>` +
+    services.map(s => `<option>${s.name}</option>`).join("");
+
+  const today = new Date().toISOString().split("T")[0];
+  el("todayAppts").textContent = appts.filter(a => a.date === today).length;
+  el("totalAppts").textContent = appts.length;
+
+  el("appts").innerHTML = appts.length ? appts.map(a => `
+    <div class="appt">
+      <b>${a.name} — ${a.service}</b>
+      <span>📅 ${a.date} &nbsp; ⏰ ${a.time} &nbsp; 🩺 ${a.doctor}</span>
+      <span>📞 ${a.phone}</span>
+      <div class="row">
+        <a class="btn whats" target="_blank" href="https://wa.me/${a.phone.replace(/^0/,"249")}">💬 راسل المريض</a>
+        <button class="btn delete" onclick="deleteAppt(${a.id})">🗑️ إلغاء</button>
+      </div>
+    </div>`).join("")
+    : "<p class='empty'>ما في مواعيد لسه 📅</p>";
+}
+
+function addService(e){
+  e.preventDefault();
+  services.unshift({
+    id: Date.now(),
+    name: el("sname").value, cat: el("scat").value,
+    price: el("sprice").value, oldPrice: el("soldPrice").value || 0,
+    mins: el("smins").value, rating: 5, reviews: 0,
+    image: el("simage").value, desc: el("sdesc").value
+  });
+  save(); render(); e.target.reset();
+  toast("تمت إضافة الخدمة 🦷");
+  showView("services");
+}
+
+function editPrice(id){
+  const s = services.find(x => x.id === id);
+  const p = prompt("السعر الجديد بالجنيه:", s.price);
+  if(p) s.price = p;
+  const old = prompt("السعر قبل الخصم (0 = ما في خصم):", s.oldPrice || 0);
+  if(old !== null && old !== "") s.oldPrice = old;
+  save(); render();
+}
+
+function deleteService(id){
+  if(confirm("متأكد عايز تحذف الخدمة دي؟")){
+    services = services.filter(s => s.id !== id);
+    save(); render();
+  }
+}
+
+function deleteAppt(id){
+  if(confirm("إلغاء الموعد حيفتح الساعة لغيره، متأكد؟")){
+    appts = appts.filter(a => a.id !== id);
+    save(); render(); renderTimes();
+  }
+}
+
+el("pdate").min = new Date().toISOString().split("T")[0];
+el("pdate").value = new Date().toISOString().split("T")[0];
+el("contactWhats").href =
+  "https://wa.me/" + WHATSAPP + "?text=" +
+  encodeURIComponent("سلام، عايز أستفسر عن خدمات عيادة الابتسامة 🦷");
+
+renderDoctors();
+render();
+renderTimes();
+</script>
+</body>
+</html>
