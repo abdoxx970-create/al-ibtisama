@@ -210,6 +210,9 @@ footer{text-align:center;color:#8aa8b5;padding:20px 16px 5px;line-height:1.8}
 </nav>
 <script>
 const WHATSAPP = "249900000000";
+const SUPABASE_URL = "https://pxgvnlftrcnnlkqahoog.supabase.co";
+const SUPABASE_KEY = "sb_publishable_gdxQzMHR753TrqL7gfC0Wg_QZm1t1lh";
+const DB_HEADERS = {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json"};
 const FALLBACK = "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=700";
 const HERO_IMGS = [
   "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=1200",
@@ -233,12 +236,19 @@ let services = JSON.parse(localStorage.getItem("smileDental3Services")) || [
   {id:7,name:"زراعة أسنان",cat:"علاج",price:1200000,oldPrice:0,mins:90,rating:5,reviews:60,image:"https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=700",desc:"زرعة سويسرية بضمان، والتقسيط متاح"},
   {id:8,name:"كشف أطفال",cat:"أطفال",price:8000,oldPrice:10000,mins:20,rating:5,reviews:95,image:"https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=700",desc:"تعامل لطيف مع الأطفال وفلورايد حماية"}
 ];
-let appts = JSON.parse(localStorage.getItem("smileDental2Appts")) || [];
+let appts = [];
 function el(id){ return document.getElementById(id); }
 function save(){
   localStorage.setItem("smileDental3Services", JSON.stringify(services));
-  localStorage.setItem("smileDental2Appts", JSON.stringify(appts));
   localStorage.setItem("smileDental2Doctors", JSON.stringify(doctors));
+}
+async function loadAppts(){
+  try{
+    const res = await fetch(SUPABASE_URL + "/rest/v1/bookings?select=*&order=created_at.desc", {headers: DB_HEADERS});
+    if(!res.ok) throw new Error(res.status);
+    appts = await res.json();
+  }catch(e){ appts = []; }
+  render(); renderTimes();
 }
 function money(n){ return Number(n).toLocaleString("en-US") + " ج.س"; }
 function toast(text){ el("toast").textContent = text; el("toast").classList.add("on"); setTimeout(() => el("toast").classList.remove("on"), 2400); }
@@ -261,6 +271,7 @@ function showView(view){
   ["services","booking","lock","admin","contact"].forEach(v => el("view-" + v).classList.toggle("hidden", v !== view));
   ["services","booking","admin","contact"].forEach(v => el("nav-" + v).classList.toggle("active", v === view || (view === "lock" && v === "admin")));
   if(view === "lock") renderLock();
+  if(view === "admin" || view === "booking") loadAppts();
   window.scrollTo({top:0, behavior:"smooth"});
 }
 function adminAccount(){ return JSON.parse(localStorage.getItem("smileAdminAccount")); }
@@ -415,16 +426,28 @@ function renderTimes(){
     return `<button type="button" class="${isTaken ? "taken" : t===selectedTime ? "active" : ""}" ${isTaken ? "disabled" : `onclick="selectedTime='${t}';renderTimes()"`}>${t}</button>`;
   }).join("");
 }
-function book(e){
+async function book(e){
   e.preventDefault();
   if(!selectedTime){ toast("اختار الساعة أول ⏰"); return; }
+  await loadAppts();
   if(takenTimes().includes(selectedTime)){ toast("الساعة دي اتحجزت، اختار غيرها"); renderTimes(); return; }
-  const a = {id: Date.now(), name: el("pname").value, phone: el("pphone").value, service: el("pservice").value, doctor: selectedDoctor, date: el("pdate").value, time: selectedTime};
-  appts.unshift(a); save(); render();
+  const a = {name: el("pname").value, phone: el("pphone").value, service: el("pservice").value, doctor: selectedDoctor, date: el("pdate").value, time: selectedTime};
+  try{
+    const res = await fetch(SUPABASE_URL + "/rest/v1/bookings", {method: "POST", headers: {...DB_HEADERS, "Prefer": "return=representation"}, body: JSON.stringify(a)});
+    if(!res.ok) throw new Error(res.status);
+    const saved = await res.json();
+    appts.unshift(saved[0]);
+  }catch(err){
+    toast("ما قدرنا نحفظ الحجز، جرب تاني ❌");
+    return;
+  }
+  render();
   const msg = encodeURIComponent(`سلام، عايز أحجز موعد في عيادة الابتسامة 🦷\nالاسم: ${a.name}\nالهاتف: ${a.phone}\nالخدمة: ${a.service}\nالدكتور: ${a.doctor}\nاليوم: ${a.date}\nالساعة: ${a.time}`);
   toast("تم تسجيل حجزك ✅");
   window.open(`https://wa.me/${WHATSAPP}?text=${msg}`, "_blank");
-  e.target.reset(); selectedTime = ""; renderTimes();
+  e.target.reset(); selectedTime = "";
+  el("pdate").value = new Date().toISOString().split("T")[0];
+  renderTimes();
 }
 function render(){
   renderChips();
@@ -439,11 +462,11 @@ function render(){
   el("appts").innerHTML = appts.length ? appts.map(a => `
     <div class="appt">
       <b>${a.name} — ${a.service}</b>
-      <span>📅 ${a.date} &nbsp; ⏰ ${a.time} &nbsp; 🩺 ${a.doctor}</span>
+      <span>📅 ${a.date} &nbsp; ⏰ ${a.time} &nbsp; 🩺 ${a.doctor || "أي دكتور"}</span>
       <span>📞 ${a.phone}</span>
       <div class="row">
-        <a class="btn whats" target="_blank" href="https://wa.me/${a.phone.replace(/^0/,"249")}">💬 راسل المريض</a>
-        <button class="btn delete" onclick="deleteAppt(${a.id})">🗑️ إلغاء</button>
+        <a class="btn whats" target="_blank" href="https://wa.me/${String(a.phone).replace(/^0/,"249")}">💬 راسل المريض</a>
+        <button class="btn delete" onclick="deleteAppt('${a.id}')">🗑️ إلغاء</button>
       </div>
     </div>`).join("") : "<p class='empty'>ما في مواعيد لسه 📅</p>";
 }
@@ -463,13 +486,19 @@ function editPrice(id){
 function deleteService(id){
   if(confirm("متأكد عايز تحذف الخدمة دي؟")){ services = services.filter(s => s.id !== id); save(); render(); }
 }
-function deleteAppt(id){
-  if(confirm("إلغاء الموعد حيفتح الساعة لغيره، متأكد؟")){ appts = appts.filter(a => a.id !== id); save(); render(); renderTimes(); }
+async function deleteAppt(id){
+  if(!confirm("إلغاء الموعد حيفتح الساعة لغيره، متأكد؟")) return;
+  try{
+    const res = await fetch(SUPABASE_URL + "/rest/v1/bookings?id=eq." + id, {method: "DELETE", headers: DB_HEADERS});
+    if(!res.ok) throw new Error(res.status);
+  }catch(e){ toast("ما قدرنا نلغي الموعد ❌"); return; }
+  appts = appts.filter(a => a.id !== id);
+  render(); renderTimes(); toast("تم إلغاء الموعد 🗑️");
 }
 el("pdate").min = new Date().toISOString().split("T")[0];
 el("pdate").value = new Date().toISOString().split("T")[0];
 el("contactWhats").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent("سلام، عايز أستفسر عن خدمات عيادة الابتسامة 🦷");
-renderDoctors(); render(); renderTimes();
+renderDoctors(); render(); renderTimes(); loadAppts();
 </script>
 </body>
 </html>
