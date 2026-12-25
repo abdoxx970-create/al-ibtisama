@@ -49,8 +49,6 @@ label{font-weight:bold;font-size:14px;color:#0284c7}
 .book{background:#06b6d4;color:#fff}
 .whats{background:#25d366;color:#fff;display:block;width:100%}
 .cyan{background:linear-gradient(135deg,#06b6d4,#0284c7);color:#fff;width:100%}
-.ghost{background:#e0f2fe;color:#0284c7;width:100%}
-.link{background:transparent;border:none;color:#0284c7;font-size:15px;font-weight:bold;cursor:pointer;padding:8px}
 .row{display:flex;gap:10px}.row>*{flex:1}
 .edit{background:#e0f2fe;color:#0284c7}.delete{background:#fee2e2;color:#dc2626}
 .doctors{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -148,11 +146,7 @@ footer{text-align:center;color:#8aa8b5;padding:20px 16px 5px;line-height:1.8}
   </section>
   <section id="view-lock" class="hidden"><div class="info" id="lockBox"></div></section>
   <section id="view-admin" class="hidden">
-    <div class="row">
-      <button class="btn edit" onclick="changePassword()">🔑 تغيير كلمة المرور</button>
-      <button class="btn delete" onclick="lockAdmin()">🔐 تسجيل الخروج</button>
-    </div>
-    <button class="btn delete" style="width:100%" onclick="deleteAccount()">🗑️ حذف حساب الإدارة</button>
+    <button class="btn delete" style="width:100%" onclick="lockAdmin()">🔐 تسجيل الخروج</button>
     <div class="stats">
       <div class="stat"><b id="todayAppts">0</b>موعد اليوم</div>
       <div class="stat"><b id="totalAppts">0</b>كل المواعيد</div>
@@ -212,7 +206,11 @@ footer{text-align:center;color:#8aa8b5;padding:20px 16px 5px;line-height:1.8}
 const WHATSAPP = "249900000000";
 const SUPABASE_URL = "https://pxgvnlftrcnnlkqahoog.supabase.co";
 const SUPABASE_KEY = "sb_publishable_gdxQzMHR753TrqL7gfC0Wg_QZm1t1lh";
-const DB_HEADERS = {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json"};
+const token = () => sessionStorage.getItem("smileToken");
+const authHeaders = () => ({apikey: SUPABASE_KEY, Authorization: "Bearer " + (token() || SUPABASE_KEY), "Content-Type": "application/json"});
+const esc = v => String(v ?? "").replace(/[&<>"'`\\]/g, c => "&#" + c.charCodeAt(0) + ";");
+if(!token()) sessionStorage.removeItem("smileAdmin");
+localStorage.removeItem("smileAdminAccount");
 const FALLBACK = "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=700";
 const HERO_IMGS = [
   "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=1200",
@@ -244,9 +242,13 @@ function save(){
 }
 async function loadAppts(){
   try{
-    const res = await fetch(SUPABASE_URL + "/rest/v1/bookings?select=*&order=created_at.desc", {headers: DB_HEADERS});
+    const res = token()
+      ? await fetch(SUPABASE_URL + "/rest/v1/bookings?select=*&order=created_at.desc", {headers: authHeaders()})
+      : await fetch(SUPABASE_URL + "/rest/v1/rpc/taken_slots", {method: "POST", headers: authHeaders(), body: "{}"});
+    if(res.status === 401 && token()){ lockAdmin(); return; }
     if(!res.ok) throw new Error(res.status);
-    appts = await res.json();
+    const rows = await res.json();
+    appts = token() ? rows.map(r => Object.fromEntries(Object.entries(r).map(([k,v]) => [k, esc(v)]))) : rows;
   }catch(e){ appts = []; }
   render(); renderTimes();
 }
@@ -267,92 +269,34 @@ setInterval(() => {
   imgs[slide].classList.add("on"); dots[slide].classList.add("on");
 }, 4000);
 function showView(view){
-  if(view === "admin" && sessionStorage.getItem("smileAdmin") !== "yes") view = "lock";
+  if(view === "admin" && !token()) view = "lock";
   ["services","booking","lock","admin","contact"].forEach(v => el("view-" + v).classList.toggle("hidden", v !== view));
   ["services","booking","admin","contact"].forEach(v => el("nav-" + v).classList.toggle("active", v === view || (view === "lock" && v === "admin")));
   if(view === "lock") renderLock();
   if(view === "admin" || view === "booking") loadAppts();
   window.scrollTo({top:0, behavior:"smooth"});
 }
-function adminAccount(){ return JSON.parse(localStorage.getItem("smileAdminAccount")); }
-function cleanPhone(p){ return String(p).replace(/\D/g, "").replace(/^249/, "0"); }
 function renderLock(){
-  const acc = adminAccount();
-  el("lockBox").innerHTML = acc ? `
-    <div style="font-size:55px">🔐</div><h3>تسجيل الدخول</h3>
-    <p>مرحباً ${acc.name}<br>أدخل كلمة المرور للوصول إلى لوحة التحكم</p>
+  el("lockBox").innerHTML = `
+    <div style="font-size:55px">🔐</div><h3>دخول الإدارة</h3>
     <form onsubmit="unlockAdmin(event)" style="background:transparent;border:none;padding:0;box-shadow:none">
+      <input id="adminEmail" type="email" placeholder="الإيميل" required>
       <input id="adminPass" type="password" placeholder="كلمة المرور" required>
       <button class="btn cyan">تسجيل الدخول</button>
-    </form>
-    <button class="link" onclick="renderReset()">نسيت كلمة المرور؟</button>` : `
-    <div style="font-size:55px">🦷</div><h3>إنشاء حساب الإدارة</h3>
-    <p>أنشئ حسابك لإدارة العيادة والمواعيد<br>رقم الهاتف مهم، حتستخدمو لو نسيت كلمة المرور</p>
-    <form onsubmit="createAdmin(event)" style="background:transparent;border:none;padding:0;box-shadow:none">
-      <input id="accName" placeholder="الاسم الكامل" required>
-      <input id="accPhone" type="tel" placeholder="رقم الهاتف" required>
-      <input id="accPass" type="password" placeholder="كلمة المرور" required>
-      <input id="accPass2" type="password" placeholder="تأكيد كلمة المرور" required>
-      <button class="btn cyan">إنشاء الحساب</button>
     </form>`;
 }
-function renderReset(){
-  el("lockBox").innerHTML = `
-    <div style="font-size:55px">🔑</div><h3>استعادة كلمة المرور</h3>
-    <p>أدخل رقم الهاتف اللي سجلت بيهو أول مرة<br>واعمل كلمة مرور جديدة</p>
-    <form onsubmit="resetPassword(event)" style="background:transparent;border:none;padding:0;box-shadow:none">
-      <input id="resetPhone" type="tel" placeholder="رقم الهاتف المسجل" required>
-      <input id="resetPass" type="password" placeholder="كلمة المرور الجديدة" required>
-      <input id="resetPass2" type="password" placeholder="تأكيد كلمة المرور الجديدة" required>
-      <button class="btn cyan">تغيير كلمة المرور</button>
-    </form>
-    <button class="link" onclick="renderLock()">رجوع لتسجيل الدخول</button>`;
-}
-function resetPassword(e){
+async function unlockAdmin(e){
   e.preventDefault();
-  const acc = adminAccount();
-  if(cleanPhone(el("resetPhone").value) !== cleanPhone(acc.phone)){ toast("رقم الهاتف غير مطابق للمسجل ❌"); return; }
-  if(el("resetPass").value.length < 4){ toast("كلمة المرور قصيرة، 4 أحرف على الأقل"); return; }
-  if(el("resetPass").value !== el("resetPass2").value){ toast("كلمتا المرور غير متطابقتين"); return; }
-  acc.pass = el("resetPass").value;
-  localStorage.setItem("smileAdminAccount", JSON.stringify(acc));
+  const res = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {method: "POST", headers: {apikey: SUPABASE_KEY, "Content-Type": "application/json"}, body: JSON.stringify({email: el("adminEmail").value.trim(), password: el("adminPass").value})}).catch(() => null);
+  if(!res || !res.ok){ toast("الإيميل أو كلمة المرور غلط ❌"); return; }
+  sessionStorage.setItem("smileToken", (await res.json()).access_token);
   sessionStorage.setItem("smileAdmin", "yes");
-  toast("تم تغيير كلمة المرور بنجاح ✅"); showView("admin");
+  showView("admin");
 }
-function createAdmin(e){
-  e.preventDefault();
-  if(el("accPass").value.length < 4){ toast("كلمة المرور قصيرة، 4 أحرف على الأقل"); return; }
-  if(el("accPass").value !== el("accPass2").value){ toast("كلمتا المرور غير متطابقتين"); return; }
-  localStorage.setItem("smileAdminAccount", JSON.stringify({name: el("accName").value, phone: el("accPhone").value, pass: el("accPass").value}));
-  sessionStorage.setItem("smileAdmin", "yes");
-  toast("تم إنشاء الحساب بنجاح"); showView("admin");
-}
-function unlockAdmin(e){
-  e.preventDefault();
-  if(el("adminPass").value === adminAccount().pass){
-    sessionStorage.setItem("smileAdmin", "yes");
-    toast("تم تسجيل الدخول بنجاح"); showView("admin");
-  } else { toast("كلمة المرور غير صحيحة"); el("adminPass").value = ""; }
-}
-function lockAdmin(){ sessionStorage.removeItem("smileAdmin"); toast("تم تسجيل الخروج"); showView("services"); }
-function deleteAccount(){
-  const acc = adminAccount();
-  const pass = prompt("اكتب كلمة المرور الحالية للتأكيد:");
-  if(pass !== acc.pass){ toast("كلمة المرور غير صحيحة ❌"); return; }
-  if(!confirm("متأكد؟ الحساب حيتمسح وحتسجل حساب جديد من الأول")) return;
-  localStorage.removeItem("smileAdminAccount");
+function lockAdmin(){
+  sessionStorage.removeItem("smileToken");
   sessionStorage.removeItem("smileAdmin");
-  toast("تم حذف الحساب 🗑️"); showView("admin");
-}
-function changePassword(){
-  const acc = adminAccount();
-  const old = prompt("كلمة المرور الحالية:");
-  if(old !== acc.pass){ toast("كلمة المرور الحالية غير صحيحة"); return; }
-  const next = prompt("كلمة المرور الجديدة:");
-  if(!next || next.length < 4){ toast("كلمة المرور قصيرة، 4 أحرف على الأقل"); return; }
-  acc.pass = next;
-  localStorage.setItem("smileAdminAccount", JSON.stringify(acc));
-  toast("تم تغيير كلمة المرور بنجاح");
+  appts = []; toast("تم تسجيل الخروج"); showView("services"); loadAppts();
 }
 function renderChips(){
   const cats = ["", ...new Set(services.map(s => s.cat))];
@@ -428,26 +372,21 @@ function renderTimes(){
 }
 async function book(e){
   e.preventDefault();
+  const form = e.target;
   if(!selectedTime){ toast("اختار الساعة أول ⏰"); return; }
   await loadAppts();
-  if(takenTimes().includes(selectedTime)){ toast("الساعة دي اتحجزت، اختار غيرها"); renderTimes(); return; }
+  if(takenTimes().includes(selectedTime)){ toast("الساعة دي اتحجزت، اختار غيرها"); return; }
   const a = {name: el("pname").value, phone: el("pphone").value, service: el("pservice").value, doctor: selectedDoctor, date: el("pdate").value, time: selectedTime};
   try{
-    const res = await fetch(SUPABASE_URL + "/rest/v1/bookings", {method: "POST", headers: {...DB_HEADERS, "Prefer": "return=representation"}, body: JSON.stringify(a)});
-    if(!res.ok) throw new Error(res.status);
-    const saved = await res.json();
-    appts.unshift(saved[0]);
-  }catch(err){
-    toast("ما قدرنا نحفظ الحجز، جرب تاني ❌");
-    return;
-  }
-  render();
-  const msg = encodeURIComponent(`سلام، عايز أحجز موعد في عيادة الابتسامة 🦷\nالاسم: ${a.name}\nالهاتف: ${a.phone}\nالخدمة: ${a.service}\nالدكتور: ${a.doctor}\nاليوم: ${a.date}\nالساعة: ${a.time}`);
+    const res = await fetch(SUPABASE_URL + "/rest/v1/bookings", {method: "POST", headers: {...authHeaders(), Prefer: "return=minimal"}, body: JSON.stringify(a)});
+    if(!res.ok) throw new Error(res.status + " " + await res.text());
+  }catch(err){ console.error(err); toast("ما قدرنا نحفظ الحجز ❌ " + String(err.message).slice(0,3)); return; }
   toast("تم تسجيل حجزك ✅");
-  window.open(`https://wa.me/${WHATSAPP}?text=${msg}`, "_blank");
-  e.target.reset(); selectedTime = "";
-  el("pdate").value = new Date().toISOString().split("T")[0];
-  renderTimes();
+  form.reset(); selectedTime = "";
+  el("pdate").value = a.date;
+  await loadAppts();
+  const msg = `سلام، عايز أحجز موعد في عيادة الابتسامة 🦷\nالاسم: ${a.name}\nالهاتف: ${a.phone}\nالخدمة: ${a.service}\nالدكتور: ${a.doctor}\nاليوم: ${a.date}\nالساعة: ${a.time}`;
+  location.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
 }
 function render(){
   renderChips();
@@ -455,11 +394,13 @@ function render(){
   const filtered = services.filter(s => (!activeCat || s.cat === activeCat) && s.name.includes(q));
   el("services").innerHTML = filtered.map(s => serviceCard(s)).join("") || "<p class='empty'>ما في خدمة مطابقة</p>";
   el("adminServices").innerHTML = services.map(s => serviceCard(s, true)).join("");
+  const cur = el("pservice").value;
   el("pservice").innerHTML = `<option value="">اختار الخدمة</option>` + services.map(s => `<option>${s.name}</option>`).join("");
+  el("pservice").value = cur;
   const today = new Date().toISOString().split("T")[0];
   el("todayAppts").textContent = appts.filter(a => a.date === today).length;
   el("totalAppts").textContent = appts.length;
-  el("appts").innerHTML = appts.length ? appts.map(a => `
+  el("appts").innerHTML = token() && appts.length ? appts.map(a => `
     <div class="appt">
       <b>${a.name} — ${a.service}</b>
       <span>📅 ${a.date} &nbsp; ⏰ ${a.time} &nbsp; 🩺 ${a.doctor || "أي دكتور"}</span>
@@ -488,12 +429,9 @@ function deleteService(id){
 }
 async function deleteAppt(id){
   if(!confirm("إلغاء الموعد حيفتح الساعة لغيره، متأكد؟")) return;
-  try{
-    const res = await fetch(SUPABASE_URL + "/rest/v1/bookings?id=eq." + id, {method: "DELETE", headers: DB_HEADERS});
-    if(!res.ok) throw new Error(res.status);
-  }catch(e){ toast("ما قدرنا نلغي الموعد ❌"); return; }
-  appts = appts.filter(a => a.id !== id);
-  render(); renderTimes(); toast("تم إلغاء الموعد 🗑️");
+  const res = await fetch(SUPABASE_URL + "/rest/v1/bookings?id=eq." + id, {method: "DELETE", headers: authHeaders()}).catch(() => null);
+  if(!res || !res.ok){ toast("ما قدرنا نلغي الموعد ❌"); return; }
+  await loadAppts(); toast("تم إلغاء الموعد 🗑️");
 }
 el("pdate").min = new Date().toISOString().split("T")[0];
 el("pdate").value = new Date().toISOString().split("T")[0];
