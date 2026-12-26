@@ -15,7 +15,7 @@ body{background:#e8f4f8;color:#14313d}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55);opacity:0;transition:opacity 1s}
 .hero img.on{opacity:1}
 .hero-text{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;z-index:2;color:#fff}
-.hero-text .icon{font-size:56px}
+.hero-text .icon{font-size:56px;cursor:pointer}
 .hero-text h1{font-size:38px;color:#a5f3fc;text-shadow:0 3px 15px #000;line-height:1.4}
 .hero-text .slogan{font-size:20px;font-weight:bold;text-shadow:0 2px 10px #000;margin-top:6px}
 .hero-text p{font-size:16px;margin-top:8px;line-height:1.7}
@@ -146,6 +146,7 @@ footer{text-align:center;color:#8aa8b5;padding:20px 16px 5px;line-height:1.8}
   </section>
   <section id="view-lock" class="hidden"><div class="info" id="lockBox"></div></section>
   <section id="view-admin" class="hidden">
+    <button class="btn edit" style="width:100%" onclick="changePassword()">🔑 تعديل كلمة المرور</button>
     <button class="btn delete" style="width:100%" onclick="lockAdmin()">🔐 تسجيل الخروج</button>
     <div class="stats">
       <div class="stat"><b id="todayAppts">0</b>موعد اليوم</div>
@@ -199,7 +200,7 @@ footer{text-align:center;color:#8aa8b5;padding:20px 16px 5px;line-height:1.8}
 <nav class="bottom-nav">
   <button id="nav-services" class="active" onclick="showView('services')"><span>🦷</span>الخدمات</button>
   <button id="nav-booking" onclick="showView('booking')"><span>📅</span>احجز</button>
-  <button id="nav-admin" onclick="showView('admin')"><span>⚙️</span>التحكم</button>
+  <button id="nav-admin" onclick="showView('admin')" style="display:none"><span>⚙️</span>التحكم</button>
   <button id="nav-contact" onclick="showView('contact')"><span>📞</span>تواصل</button>
 </nav>
 <script>
@@ -269,6 +270,7 @@ setInterval(() => {
   imgs[slide].classList.add("on"); dots[slide].classList.add("on");
 }, 4000);
 function showView(view){
+  el("nav-admin").style.display = token() ? "" : "none";
   if(view === "admin" && !token()) view = "lock";
   ["services","booking","lock","admin","contact"].forEach(v => el("view-" + v).classList.toggle("hidden", v !== view));
   ["services","booking","admin","contact"].forEach(v => el("nav-" + v).classList.toggle("active", v === view || (view === "lock" && v === "admin")));
@@ -291,12 +293,33 @@ async function unlockAdmin(e){
   if(!res || !res.ok){ toast("الإيميل أو كلمة المرور غلط ❌"); return; }
   sessionStorage.setItem("smileToken", (await res.json()).access_token);
   sessionStorage.setItem("smileAdmin", "yes");
+  sessionStorage.setItem("smileEmail", el("adminEmail").value.trim());
   showView("admin");
 }
 function lockAdmin(){
   sessionStorage.removeItem("smileToken");
   sessionStorage.removeItem("smileAdmin");
+  sessionStorage.removeItem("smileEmail");
   appts = []; toast("تم تسجيل الخروج"); showView("services"); loadAppts();
+}
+async function changePassword(){
+  const email = sessionStorage.getItem("smileEmail") || prompt("إيميل الإدارة:");
+  const oldPass = prompt("كلمة المرور الحالية:");
+  if(!email || !oldPass) return;
+  const check = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+    method: "POST",
+    headers: {apikey: SUPABASE_KEY, "Content-Type": "application/json"},
+    body: JSON.stringify({email: email.trim(), password: oldPass})
+  }).catch(() => null);
+  if(!check || !check.ok){ toast("كلمة المرور الحالية غلط ❌"); return; }
+  const newPass = prompt("كلمة المرور الجديدة (6 أحرف على الأقل):");
+  if(!newPass || newPass.length < 6){ toast("كلمة المرور قصيرة ❌"); return; }
+  const res = await fetch(SUPABASE_URL + "/auth/v1/user", {
+    method: "PUT",
+    headers: authHeaders(),
+    body: JSON.stringify({password: newPass})
+  }).catch(() => null);
+  toast(res && res.ok ? "تم تعديل كلمة المرور ✅" : "ما قدرنا نعدلها ❌");
 }
 function renderChips(){
   const cats = ["", ...new Set(services.map(s => s.cat))];
@@ -433,6 +456,13 @@ async function deleteAppt(id){
   if(!res || !res.ok){ toast("ما قدرنا نلغي الموعد ❌"); return; }
   await loadAppts(); toast("تم إلغاء الموعد 🗑️");
 }
+let taps = 0, tapTimer;
+document.querySelector(".hero-text .icon").onclick = () => {
+  clearTimeout(tapTimer);
+  if(++taps >= 5){ taps = 0; showView("admin"); }
+  tapTimer = setTimeout(() => taps = 0, 2000);
+};
+el("nav-admin").style.display = token() ? "" : "none";
 el("pdate").min = new Date().toISOString().split("T")[0];
 el("pdate").value = new Date().toISOString().split("T")[0];
 el("contactWhats").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent("سلام، عايز أستفسر عن خدمات عيادة الابتسامة 🦷");
